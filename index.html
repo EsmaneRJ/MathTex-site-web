@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="mg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🧠️ MathTex</title>
+  <script type="module" src="https://unpkg.com/mathlive?module"></script>
+  <!-- Libraries ho an'ny PDF, DOCX, sy OCR -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4.1.1/dist/tesseract.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  
+  <style>
+    /* Base styling */
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 6rem 2rem 6rem 2rem;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* Header styling */
+    header {
+      background: linear-gradient(135deg, #0077cc 0%, #005fa3 100%);
+      color: white;
+      text-align: center;
+      padding: 0.5rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0, 119, 204, 0.3);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    /* Container moderne */
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2rem;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* File upload area moderne */
+    .file-upload-area {
+      background: white;
+      border: 2px dashed #0077cc;
+      border-radius: 15px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      width: 100%;
+      max-width: 800px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      box-shadow: 0 8px 32px rgba(0, 119, 204, 0.1);
+    }
+
+    .file-upload-area:hover {
+      border-color: #005fa3;
+      background: linear-gradient(135deg, #f8fbff 0%, #e3f2fd 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0, 119, 204, 0.2);
+    }
+
+    .file-upload-area.drag-over {
+      border-color: #4CAF50;
+      background: linear-gradient(135deg, #f1f8e9 0%, #e8f5e8 100%);
+    }
+
+    /* Tabs moderne */
+    .tabs-container {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 1200px;
+      margin-bottom: 2rem;
+    }
+
+    .tabs-header {
+      display: flex;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-bottom: 2px solid #dee2e6;
+      flex-wrap: wrap;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border-right: 1px solid #dee2e6;
+      min-width: 150px;
+    }
+
+    .tab-button:hover {
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    }
+
+    .tab-button.active {
+      background: linear-gradient(135deg, #0077cc 0%, #005fa3 100%);
+      color: white;
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .tab-content {
+      padding: 2rem;
+      min-height: 300px;
+    }
+
+    /* LaTeX editor styling */
+    .math-editor-area {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 32px rgba(0, 119, 204, 0.1);
+      border: 2px solid #0077cc;
+    }
+
+    math-field, textarea {
+      display: block;
+      width: 100%;
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+      padding: 1rem;
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+
+    math-field:focus, textarea:focus {
+      border-color: #0077cc;
+      box-shadow: 0 0 0 3px rgba(0, 119, 204, 0.1);
+      outline: none;
+    }
+
+    /* Buttons moderne */
+    .btn-group {
+      position: sticky;
+      top: 0;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      z-index: 999;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .modern-btn {
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 119, 204, 0.3);
+      background: linear-gradient(135deg, #0077cc 0%, #005fa3 100%);
+      color: white;
+    }
+
+    .modern-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 119, 204, 0.4);
+    }
+
+    .circle-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0077cc 0%, #005fa3 100%);
+      color: white;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 119, 204, 0.3);
+    }
+
+    .circle-btn:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 6px 20px rgba(0, 119, 204, 0.4);
+    }
+
+    /* Progress bar */
+    .progress-container {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0077cc, #00c851);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* File list */
+    .file-list {
+      background: white;
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 1rem 0;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      background: #f8f9fa;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .file-item:hover {
+      background: #e3f2fd;
+      transform: translateX(5px);
+    }
+
+    /* Footer */
+    footer {
+      background: linear-gradient(135deg, #0077cc 0%, #005fa3 100%);
+      color: white;
+      text-align: center;
+      padding: 0.5rem;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      box-shadow: 0 -4px 20px rgba(0, 119, 204, 0.3);
+    }
+
+    footer a {
+      color: #ffeb3b;
+      text-decoration: none;
+      margin: 0 10px;
+      transition: all 0.3s ease;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .spinner {
+      display: none;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #0077cc;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .btn-group {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .tabs-header {
+        flex-direction: column;
+      }
+      
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1><i class="fas fa-brain"></i> MathTeX</h1>
+  </header>
+
+  <div class="container">
+    <!-- File Upload Area -->
+    <div class="file-upload-area" id="fileUploadArea">
+      <div class="fade-in">
+        <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #0077cc; margin-bottom: 1rem;"></i>
+        <h3>Sélectionner votre fichier</h3>
+        <p>PDF, DOCX, Images (PNG, JPG, JPEG, BMP, GIF, SVG, WebP), LaTeX fichiers</p>
+        <input type="file" id="fileInput" multiple 
+               accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.bmp,.gif,.svg,.webp,.tex,.txt,.json,.csv,.md" 
+               style="display: none;">
+        <button class="modern-btn" onclick="document.getElementById('fileInput').click()">
+          <i class="fas fa-folder-open"></i> Importer fichier
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Area -->
+    <div class="progress-container" id="progressContainer" style="display: none;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span>Processing files...</span>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- File List -->
+    <div class="file-list" id="fileList" style="display: none;"></div>
+
+    <!-- Tabs Container -->
+    <div class="tabs-container">
+      <!-- Tab Headers -->
+      <div class="tabs-header">
+        <button class="tab-button active" onclick="showTab('latex')">
+          <i class="fas fa-square-root-alt"></i> Editer Math en LaTeX
+        </button>
+        <button class="tab-button" onclick="showTab('text')">
+          <i class="fas fa-file-alt"></i> Contenu de texte
+        </button>
+        <button class="tab-button" onclick="showTab('image')">
+          <i class="fas fa-image"></i> Image affichée
+        </button>
+        <button class="tab-button" onclick="showTab('ocr')">
+          <i class="fas fa-eye"></i> Results OCR
+        </button>
+        <button class="tab-button" onclick="showTab('calculator')">
+          <i class="fas fa-calculator"></i> Calculatrice simple
+        </button>
+      </div>
+
+      <!-- Tab Contents -->
+      <div class="tab-content">
+        <!-- LaTeX Editor Tab -->
+        <div id="latexTab" class="tab-panel">
+          <div class="btn-group">
+            <button class="modern-btn" onclick="insertTextTemplate()">
+              <i class="fas fa-plus"></i> Ajouter texte
+            </button>
+            <button class="circle-btn" onclick="undoMath()">
+              <i class="fas fa-undo"></i>
+            </button>
+            <button class="circle-btn" onclick="redoMath()">
+              <i class="fas fa-redo"></i>
+            </button>
+            <button class="circle-btn" onclick="clearMath()" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+              <i class="fas fa-times"></i>
+            </button>
+            <button class="modern-btn" onclick="insertAlignTemplate()">
+              <i class="fas fa-list"></i> Multiligne
+            </button>
+            <button class="modern-btn" onclick="toggleView()" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+              <i class="fas fa-exchange-alt"></i> Toggle View
+            </button>
+          </div>
+
+          <div class="math-editor-area">
+            <div id="blockTop">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Math Input:</label>
+              <math-field id="mathZone" virtual-keyboard-mode="manual">
+                Ex:\int_0^{\infty}\!x\,dx
+              </math-field>
+            </div>
+            
+            <div class="spinner" id="loadingSpinner"></div>
+            
+            <div id="blockBottom">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">LaTeX Output:</label>
+              <textarea id="latexOutput" placeholder="Code LaTeX..." style="min-height: 100px;"></textarea>
+            </div>
+
+            <!-- Export Controls -->
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+              <select id="exportFormat" style="padding: 0.5rem; border-radius: 5px; border: 2px solid #0077cc;">
+                <option value="tex">.tex</option>
+                <option value="txt">.txt</option>
+                <option value="docx">.docx</option>
+                <option value="pdf">.pdf</option>
+                <option value="png">.png</option>
+                <option value="jpeg">.jpeg</option>
+                <option value="jpg">.jpg</option>
+              </select>
+              <button class="modern-btn" onclick="copyLatex()" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                <i class="fas fa-copy"></i> Copy
+              </button>
+              <button class="modern-btn" onclick="exportLatex()">
+                <i class="fas fa-download"></i> Export
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text Content Tab -->
+        <div id="textTab" class="tab-panel" style="display: none;">
+          <h3>Contenu du texte extrait :</h3>
+          <div id="textContent" style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; min-height: 200px; max-height: 400px; overflow-y: auto; white-space: pre-wrap;">
+            Aucun contenu texte n'a encore été chargé. Téléchargez un fichier PDF, DOCX ou texte pour afficher le contenu extrait.
+          </div>
+          <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+            <button class="modern-btn" onclick="copyText()" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+              <i class="fas fa-copy"></i> Copier le texte
+            </button>
+            <button class="modern-btn" onclick="downloadText()">
+              <i class="fas fa-download"></i> Exporter le texte
+            </button>
+          </div>
+        </div>
+
+        <!-- Image Preview Tab -->
+        <div id="imageTab" class="tab-panel" style="display: none;">
+          <div id="imagePreview" style="text-align: center; background: #f8f9fa; padding: 2rem; border-radius: 10px; min-height: 300px; display: flex; align-items: center; justify-content: center;">
+            <div style="color: #6c757d;">
+              <i class="fas fa-image" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+              <p>Aucune image chargée. Téléchargez une image pour voir un aperçu.</p>
+            </div>
+          </div>
+          <div style="text-align: center; margin-top: 1rem;">
+            <button class="modern-btn" onclick="extractTextFromImage()" id="ocrButton" disabled>
+              <i class="fas fa-eye"></i> Extraire du texte (OCR)
+            </button>
+          </div>
+        </div>
+
+        <!-- OCR Results Tab -->
+        <div id="ocrTab" class="tab-panel" style="display: none;">
+          <h3>OCR Text Recognition Results:</h3>
+          <div id="ocrResults" style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; min-height: 200px; max-height: 400px; overflow-y: auto; white-space: pre-wrap;">
+            Aucun résultat OCR pour le moment. Téléchargez une image et cliquez sur « Extraire le texte (OCR) » pour voir le texte reconnu.
+          </div>
+          <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+            <button class="modern-btn" onclick="copyOCR()" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+              <i class="fas fa-copy"></i> Copier le texte OCR
+            </button>
+            <button class="modern-btn" onclick="sendOCRToLatex()">
+              <i class="fas fa-arrow-right"></i> Envoyer à l'éditeur LaTeX
+            </button>
+          </div>
+        </div>
+
+        <!-- Calculator Tab -->
+        <div id="calculatorTab" class="tab-panel" style="display: none;">
+          <div class="math-editor-area">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-calculator"></i> Calculatrice simple</h3>
+            
+            <div id="calcBlockTop">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Expression mathématique:</label>
+              <math-field id="calcMathField" virtual-keyboard-mode="manual">
+                2+3
+              </math-field>
+            </div>
+            
+            <div class="spinner" id="calcLoadingSpinner"></div>
+            
+            <div id="calcBlockBottom">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Résultats des calculs:</label>
+              <textarea id="calculatorResults" placeholder="Les résultats apparaîtront ici..." style="min-height: 200px; font-family: 'Courier New', monospace;">
+Entrez une expression mathématique et appuyez sur Entrée ou cliquez sur "Calculer".
+
+Exemples supportés: 2+3*4, est un calcul simple
+
+              </textarea>
+            </div>
+
+            <!-- Simple Controls -->
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+              <button class="modern-btn" onclick="performCalculation()" style="background: linear-gradient(135deg, #0077cc 0%, #005fa3 100%);">
+                <i class="fas fa-equals"></i> Calculer
+              </button>
+              <button class="modern-btn" onclick="clearCalculator()" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <i class="fas fa-times"></i> Vider
+              </button>
+              <button class="modern-btn" onclick="copyCalculatorResults()" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                <i class="fas fa-copy"></i> Copy
+              </button>
+              <button class="modern-btn" onclick="sendCalcToLatex()">
+                <i class="fas fa-arrow-right"></i> → LaTeX
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 MathTex |
+    <a href="mailto:esmanerj@gmail.com?subject=Feedback%20MathTex%20LaTeX%20Editor">
+      <i class="fas fa-envelope"></i> Feedback
+    </a>
+  </footer>
+
+  <script>
+    // Global variables
+    const mathField = document.getElementById("mathZone");
+    const latexOutput = document.getElementById("latexOutput");
+    const spinner = document.getElementById("loadingSpinner");
+    const fileInput = document.getElementById("fileInput");
+    const fileUploadArea = document.getElementById("fileUploadArea");
+    const progressContainer = document.getElementById("progressContainer");
+    const fileList = document.getElementById("fileList");
+    const calcMathField = document.getElementById("calcMathField");
+    
+    let reversed = false;
+    let currentImageFile = null;
+    let extractedTextContent = "";
+    let ocrResultsText = "";
+    let calcResultsHistory = "";
+
+    // Initialize MathLive
+    mathField.addEventListener("input", () => {
+      if (!reversed) {
+        latexOutput.value = mathField.getValue();
+        latexOutput.style.height = 'auto';
+        latexOutput.style.height = latexOutput.scrollHeight + 'px';
+      }
+      showSpinner();
+    });
+
+    latexOutput.addEventListener("input", () => {
+      if (reversed) mathField.setValue(latexOutput.value);
+      showSpinner();
+    });
+
+    // Spinner function
+    function showSpinner() {
+      spinner.style.display = "block";
+      clearTimeout(showSpinner.timeout);
+      showSpinner.timeout = setTimeout(() => {
+        spinner.style.display = "none";
+      }, 800);
+    }
+
+    // Calculator spinner function
+    function showCalcSpinner() {
+      const calcSpinner = document.getElementById('calcLoadingSpinner');
+      if (calcSpinner) {
+        calcSpinner.style.display = "block";
+        clearTimeout(showCalcSpinner.timeout);
+        showCalcSpinner.timeout = setTimeout(() => {
+          calcSpinner.style.display = "none";
+        }, 500);
+      }
+    }
+
+    // File upload handling
+    fileUploadArea.addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    fileUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.add('drag-over');
+    });
+
+    fileUploadArea.addEventListener('dragleave', () => {
+      fileUploadArea.classList.remove('drag-over');
+    });
+
+    fileUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.remove('drag-over');
+      const files = Array.from(e.dataTransfer.files);
+      processFiles(files);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      processFiles(files);
+    });
+
+    // Calculator functions  
+    function clearCalculator() {
+      calcMathField.setValue('');
+      calcResultsHistory = '';
+      document.getElementById('calculatorResults').value = `Entrez une expression mathématique et appuyez sur Entrée ou cliquez sur "Calculer".
+
+Exemples supportés:
+• 2+3*4
+• sin(π/2)  
+• √(16) ou sqrt(16)
+• log(100)
+• e^2
+• cos(π)
+• tan(π/4)`;
+    }
+
+    function performCalculation() {
+      try {
+        let expression = calcMathField.getValue();
+        
+        if (!expression || expression.trim() === '') {
+          showNotification("Veuillez entrer une expression mathématique", "Erreur");
+          return;
+        }
+
+        // Convert LaTeX and common math symbols to JavaScript-evaluable format
+        let jsExpression = expression
+          .replace(/π/g, 'Math.PI')
+          .replace(/\\pi/g, 'Math.PI')
+          .replace(/\\e/g, 'Math.E')
+          .replace(/\\sin\s*\(/g, 'Math.sin(')
+          .replace(/sin\s*\(/g, 'Math.sin(')
+          .replace(/\\cos\s*\(/g, 'Math.cos(')
+          .replace(/cos\s*\(/g, 'Math.cos(')
+          .replace(/\\tan\s*\(/g, 'Math.tan(')
+          .replace(/tan\s*\(/g, 'Math.tan(')
+          .replace(/\\log\s*\(/g, 'Math.log10(')
+          .replace(/log\s*\(/g, 'Math.log10(')
+          .replace(/\\ln\s*\(/g, 'Math.log(')
+          .replace(/ln\s*\(/g, 'Math.log(')
+          .replace(/\\sqrt\{([^}]+)\}/g, 'Math.sqrt($1)')
+
+        // Handle incomplete parentheses
+        let openParens = (jsExpression.match(/\(/g) || []).length;
+        let closeParens = (jsExpression.match(/\)/g) || []).length;
+        if (openParens > closeParens) {
+          jsExpression += ')'.repeat(openParens - closeParens);
+        }
+
+        // Add showSpinner effect
+        showCalcSpinner();
+
+        // Evaluate the expression
+        let result = eval(jsExpression);
+        
+        if (isNaN(result)) {
+          throw new Error("Résultat non numérique");
+        }
+
+        // Format result with better precision handling
+        let formattedResult;
+        if (typeof result === 'number') {
+          if (result % 1 === 0) {
+            formattedResult = result.toString();
+          } else {
+            formattedResult = parseFloat(result.toFixed(10)).toString();
+          }
+        } else {
+          formattedResult = result.toString();
+        }
+
+        const timestamp = new Date().toLocaleTimeString();
+        const calculation = `[${timestamp}] ${expression} = ${formattedResult}\n`;
+        
+        calcResultsHistory = calculation + calcResultsHistory;
+        document.getElementById('calculatorResults').value = calcResultsHistory;
+        
+        showNotification(`Résultat: ${formattedResult}`, "success");
+        
+      } catch (error) {
+        const timestamp = new Date().toLocaleTimeString();
+        const errorText = `[${timestamp}] ${calcMathField.getValue()} → Erreur: Expression invalide\n`;
+        
+        calcResultsHistory = errorText + calcResultsHistory;
+        document.getElementById('calculatorResults').value = calcResultsHistory;
+        
+        showNotification("Expression mathématique invalide", "error");
+      }
+    }
+
+    function copyCalculatorResults() {
+      const resultsText = document.getElementById('calculatorResults').value;
+      if (resultsText && resultsText.trim() !== '') {
+        navigator.clipboard.writeText(resultsText).then(() => {
+          showNotification("Résultats copiés!", "success");
+        }).catch(() => {
+          showNotification("Erreur de copie", "error");
+        });
+      } else {
+        showNotification("Aucun résultat à copier", "Erreur");
+      }
+    }
+
+    function sendCalcToLatex() {
+      const currentExpression = calcMathField.getValue();
+      if (currentExpression) {
+        mathField.setValue(currentExpression);
+        latexOutput.value = currentExpression;
+        showTab('latex');
+        showNotification("Expression envoyée vers LaTeX Editor", "success");
+      } else {
+        showNotification("Aucune expression à envoyer", "error");
+      }
+    }
+
+    // File processing function
+    async function processFiles(files) {
+      if (files.length === 0) return;
+
+      progressContainer.style.display = 'block';
+      fileList.style.display = 'block';
+      fileList.innerHTML = '';
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const ext = file.name.split('.').pop().toLowerCase();
+        
+        // Update progress
+        const progress = ((i + 1) / files.length) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        document.getElementById('progressText').textContent = Math.round(progress) + '%';
+
+        // Add file to list
+        const fileItem = document.createElement('div');
+        fileItem.className = 'file-item fade-in';
+        fileItem.innerHTML = `
+          <div>
+            <i class="fas fa-file"></i>
+            <span style="margin-left: 0.5rem; font-weight: 600;">${file.name}</span>
+            <span style="margin-left: 0.5rem; color: #6c757d;">(${formatFileSize(file.size)})</span>
+          </div>
+          <span id="status-${i}" style="color: #0077cc;">Processing...</span>
+        `;
+        fileList.appendChild(fileItem);
+
+        try {
+          if (ext === 'pdf') {
+            extractedTextContent = await processPDFFile(file);
+            document.getElementById('textContent').textContent = extractedTextContent;
+            showTab('text');
+          } else if (['docx', 'doc'].includes(ext)) {
+            extractedTextContent = await processDOCXFile(file);
+            document.getElementById('textContent').textContent = extractedTextContent;
+            showTab('text');
+          } else if (['png', 'jpg', 'jpeg', 'bmp', 'gif', 'svg', 'webp'].includes(ext)) {
+            currentImageFile = file;
+            displayImage(file);
+            showTab('image');
+          } else if (['tex', 'txt', 'json', 'csv', 'md'].includes(ext)) {
+            extractedTextContent = await file.text();
+            document.getElementById('textContent').textContent = extractedTextContent;
+            if (ext === 'tex') {
+              mathField.setValue(extractedTextContent);
+              latexOutput.value = extractedTextContent;
+              showTab('latex');
+            } else {
+              showTab('text');
+            }
+          }
+
+          document.getElementById(`status-${i}`).innerHTML = '<i class="fas fa-check" style="color: #28a745;"></i> Complete';
+        } catch (error) {
+          console.error('Error processing file:', error);
+          document.getElementById(`status-${i}`).innerHTML = '<i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i> Error';
+        }
+      }
+
+      // Hide progress after completion
+      setTimeout(() => {
+        progressContainer.style.display = 'none';
+        fileList.style.display = 'none';
+      }, 3000);
+    }
+
+    // PDF processing
+    async function processPDFFile(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let textContent = '';
+      
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join(' ');
+        textContent += pageText + '\n\n';
+      }
+      
+      return textContent.trim();
+    }
+
+    // DOCX processing
+    async function processDOCXFile(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      return result.value;
+    }
+
+    // Image display
+    function displayImage(file) {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.style.maxWidth = '100%';
+      img.style.maxHeight = '400px';
+      img.style.borderRadius = '10px';
+      img.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.2)';
+      
+      document.getElementById('imagePreview').innerHTML = '';
+      document.getElementById('imagePreview').appendChild(img);
+      document.getElementById('ocrButton').disabled = false;
+    }
+
+    // OCR processing
+    async function extractTextFromImage() {
+      if (!currentImageFile) return;
+
+      const ocrButton = document.getElementById('ocrButton');
+      ocrButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+      ocrButton.disabled = true;
+
+      try {
+        const result = await Tesseract.recognize(
+          currentImageFile,
+          'eng',
+          {
+            logger: m => {
+              if (m.status === 'recognizing text') {
+                const progress = Math.round(m.progress * 100);
+                ocrButton.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${progress}%`;
+              }
+            }
+          }
+        );
+        
+        ocrResultsText = result.data.text;
+        document.getElementById('ocrResults').textContent = ocrResultsText;
+        showTab('ocr');
+        
+        ocrButton.innerHTML = '<i class="fas fa-eye"></i> Extract Text (OCR)';
+        ocrButton.disabled = false;
+        showNotification("OCR terminé avec succès!", "success");
+      } catch (error) {
+        console.error('OCR Error:', error);
+        ocrButton.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error';
+        showNotification("Erreur OCR", "error");
+        setTimeout(() => {
+          ocrButton.innerHTML = '<i class="fas fa-eye"></i> Extract Text (OCR)';
+          ocrButton.disabled = false;
+        }, 3000);
+      }
+    }
+
+    // Tab switching with proper event handling
+    function showTab(tabName) {
+      // Hide all tab panels
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.style.display = 'none';
+      });
+      
+      // Remove active class from all buttons
+      document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      // Show selected tab and activate button
+      document.getElementById(tabName + 'Tab').style.display = 'block';
+      
+      // Find and activate the corresponding button
+      const buttons = document.querySelectorAll('.tab-button');
+      buttons.forEach(btn => {
+        if (btn.textContent.toLowerCase().includes(tabName.toLowerCase()) || 
+            (tabName === 'calculator' && btn.textContent.includes('Calculatrice'))) {
+          btn.classList.add('active');
+        }
+      });
+    }
+
+    // LaTeX functions
+    function undoMath() {
+      mathField.executeCommand("undo");
+    }
+
+    function redoMath() {
+      mathField.executeCommand("redo");
+    }
+
+    function clearMath() {
+      mathField.setValue('');
+      latexOutput.value = '';
+    }
+
+    function insertTextTemplate() {
+      mathField.focus();
+      mathField.insert("\\text{ }");
+      mathField.executeCommand("moveToPreviousChar");
+    }
+
+    function insertAlignTemplate() {
+      mathField.focus();
+      mathField.insert("\\begin{align}\na &= b + c \\\\\nd &= e + f\n\\end{align}");
+    }
+
+    function toggleView() {
+      reversed = !reversed;
+      
+      const top = reversed ? latexOutput : mathField;
+      const bottom = reversed ? mathField : latexOutput;
+      
+      document.getElementById("blockTop").innerHTML = '<label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">' + 
+        (reversed ? 'LaTeX Input:' : 'Math Input:') + '</label>';
+      document.getElementById("blockBottom").innerHTML = '<label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">' + 
+        (reversed ? 'Math Output:' : 'LaTeX Output:') + '</label>';
+      
+      document.getElementById("blockTop").appendChild(top);
+      document.getElementById("blockBottom").appendChild(bottom);
+      
+      if (reversed) {
+        latexOutput.removeAttribute('readonly');
+        mathField.virtualKeyboardMode = "off";
+        mathField.readOnly = true;
+      } else {
+        latexOutput.setAttribute('readonly', 'true');
+        mathField.removeAttribute("readonly");
+        mathField.virtualKeyboardMode = "manual";
+        mathField.readOnly = false;
+      }
+    }
+
+    // Copy and export functions
+    async function copyLatex() {
+      try {
+        await navigator.clipboard.writeText(latexOutput.value);
+        showNotification("Code LaTeX copié!", "success");
+      } catch (error) {
+        showNotification("Erreur de copie", "error");
+      }
+    }
+
+    async function copyText() {
+      try {
+        await navigator.clipboard.writeText(extractedTextContent);
+        showNotification("Texte copié!", "success");
+      } catch (error) {
+        showNotification("Erreur de copie", "error");
+      }
+    }
+
+    async function copyOCR() {
+      try {
+        await navigator.clipboard.writeText(ocrResultsText);
+        showNotification("Résultats OCR copiés!", "success");
+      } catch (error) {
+        showNotification("Erreur de copie", "error");
+      }
+    }
+
+    function exportLatex() {
+      const latex = latexOutput.value;
+      const format = document.getElementById("exportFormat").value;
+      downloadFile(latex, `latex_export.${format}`, "text/plain");
+      showNotification(`Fichier exporté en ${format.toUpperCase()}`, "success");
+    }
+
+    function downloadText() {
+      downloadFile(extractedTextContent, "extracted_text.txt", "text/plain");
+      showNotification("Fichier texte téléchargé", "success");
+    }
+
+    function sendOCRToLatex() {
+      if (ocrResultsText) {
+        mathField.setValue(ocrResultsText);
+        latexOutput.value = ocrResultsText;
+        showTab('latex');
+        showNotification("Résultats OCR envoyés vers LaTeX", "success");
+      }
+    }
+
+    // Utility functions
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function showNotification(message, type = "success") {
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        background: ${type === 'error' ? 'linear-gradient(135deg, #dc3545 0%, #c82333 100%)' : 'linear-gradient(135deg, #28a745 0%, #20c997 100%)'};
+        color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        z-index: 10000;
+        font-weight: 600;
+        animation: fadeIn 0.3s ease-out;
+        max-width: 300px;
+      `;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+
+    // Enter key handling for math fields
+    mathField.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        mathField.insert("\\\\");
+        e.preventDefault();
+      }
+    });
+
+    calcMathField.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        performCalculation();
+        e.preventDefault();
+      }
+    });
+
+    // Auto-calculation listener for calculator
+    calcMathField.addEventListener("input", () => {
+      showCalcSpinner();
+    });
+
+    // Auto-resize textarea
+    latexOutput.addEventListener('input', () => {
+      latexOutput.style.height = 'auto';
+      latexOutput.style.height = latexOutput.scrollHeight + 'px';
+    });
+
+    // Initialize app
+    document.addEventListener('DOMContentLoaded', () => {
+      showTab('latex');
+      showNotification("MathTex et Calculatrice sont prêts!", "success");
+    });
+  </script>
+</body>
+</html>
